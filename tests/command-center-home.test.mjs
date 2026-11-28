@@ -41,3 +41,16 @@ test('Dadog Core presents only owner-selected focus with an explicit no-executio
  assert.match(css,/\.page-home \.home-core/);
  assert.match(builder,/src\/dadog-core\.mjs/);
 });
+
+test('Home capture flow shares Noise Filter classification and navigates to bounded lanes',()=>{
+ const app=read('src/app.js'),css=read('src/style.css');
+ assert.doesNotThrow(()=>new Script(app));
+ assert(app.includes('dadogCaptureSummary(local.drafts,data.focused)'));
+ assert(app.includes('dadogCaptureLane(d,focused)'));
+ assert(app.includes("if(section==='inbox')render();else go('inbox')"));
+ assert(app.includes('data-inbox-filter="All"'));
+ assert(app.includes('aria-labelledby="home-capture-flow-title"'));
+ assert(app.includes('not verified external tasks'));
+ assert(css.includes('.home-capture-lane:focus-visible'));
+ assert(css.includes('@media(max-width:480px){.page-home .home-capture-lanes'));
+});

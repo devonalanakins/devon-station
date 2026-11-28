@@ -341,3 +341,15 @@ body[data-motion=reduced] .monogram:hover,body[data-motion=reduced] .area-tile:h
 .page-home .home-core-focus strong{font-size:clamp(20px,2.7vw,27px);line-height:1.25;overflow-wrap:anywhere;color:#f2fffc}
 .page-home .home-core .tiny{max-width:75ch;line-height:1.6}
 @media(max-width:540px){.page-home .home-core{padding:18px;border-radius:15px}.page-home .home-core .button-row button{flex:1 1 132px}}
+
+/* Source-review capture overview; no new storage or network dependency. */
+.page-home .home-capture-flow{grid-column:1/-1;min-width:0;background:linear-gradient(145deg,#101f24,#101923);border-color:#345952;border-radius:19px}
+.page-home .home-capture-flow .panel-head{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.page-home .home-capture-lanes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+.page-home .home-capture-lane{min-width:0;min-height:88px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;text-align:left;padding:12px;background:#14252c;border:1px solid #436963;border-radius:12px;color:#f1fffb;overflow-wrap:anywhere}
+.page-home .home-capture-lane:hover{background:#203a40;border-color:#87d8c8}
+.page-home .home-capture-lane:focus-visible{outline:2px solid #a0f8df;outline-offset:2px}
+.page-home .home-capture-lane strong{font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.page-home .home-capture-lane small{color:#b7d0cc;font-size:.72rem}
+@media(max-width:1100px){.page-home .home-capture-lanes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.page-home .home-capture-lanes{grid-template-columns:repeat(2,minmax(0,1fr))}.page-home .home-capture-lane{padding:10px;min-height:84px}}
