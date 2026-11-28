@@ -54,3 +54,11 @@ test('Home capture flow shares Noise Filter classification and navigates to boun
  assert(css.includes('.home-capture-lane:focus-visible'));
  assert(css.includes('@media(max-width:480px){.page-home .home-capture-lanes'));
 });
+
+test('capture filter retains a reachable focus target and a new capture cannot be hidden by stale filters',()=>{
+ const app=read('src/app.js');
+ assert.doesNotThrow(()=>new Script(app));
+ assert(app.includes('function focusCurrentInboxFilter()'));
+ assert(app.includes('else if(section===\'inbox\')focusCurrentInboxFilter()'));
+ assert(app.includes("inboxFilter='All';go('inbox');if(!wasEditing)"));
+});
