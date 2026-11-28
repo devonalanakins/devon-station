@@ -33,3 +33,17 @@ export function dadogCoreSnapshot(focused){
     canExecute:false
   });
 }
+
+/** Shared classification for existing, validated local captures. */
+export const DADOG_CAPTURE_LANES=Object.freeze(['Now','Inbox','Next','Parked','Discarded','Archived']);
+export function dadogCaptureLane(draft,focusedIds){
+ if(draft.state==='Archived')return 'Archived';
+ if(focusedIds.has(draft.id))return 'Now';
+ return ['Next','Parked','Discarded'].includes(draft.triage)?draft.triage:'Inbox';
+}
+export function dadogCaptureSummary(drafts,focused){
+ const focusedIds=new Set(focused.map(d=>d.id));
+ const counts=Object.fromEntries(DADOG_CAPTURE_LANES.map(lane=>[lane,0]));
+ for(const draft of drafts)counts[dadogCaptureLane(draft,focusedIds)]++;
+ return DADOG_CAPTURE_LANES.map(lane=>({lane,count:counts[lane]}));
+}

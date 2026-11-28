@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {DADOG_CORE_CONTRACT,dadogCoreSnapshot} from '../src/dadog-core.mjs';
+import {DADOG_CORE_CONTRACT,dadogCoreSnapshot,DADOG_CAPTURE_LANES,dadogCaptureLane,dadogCaptureSummary} from '../src/dadog-core.mjs';
 
 const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
@@ -58,4 +58,21 @@ test('Dadog is the current app and install label; former titles remain a mail co
  assert.equal(manifest.short_name,'Dadog');
  assert.match(source('src/mail-ui.js'),/Dadog','Devon Station','DevonStation/);
  assert.match(source('tools/mail-owner-canary-console.mjs'),/Dadog','DevonStation','Devon Station/);
+});
+
+test('capture flow counts each draft once, honors focus and prioritizes archive',()=>{
+ const drafts=[{id:'local:a',state:'Draft'},{id:'local:b',state:'Draft',triage:'Next'},{id:'local:c',state:'Draft',triage:'Next'},{id:'local:d',state:'Draft',triage:'Parked'},{id:'local:e',state:'Draft',triage:'Discarded'},{id:'local:f',state:'Archived',triage:'Next'},{id:'local:g',state:'Routed locally'}];
+ const focus=[drafts[1],drafts[5]],before=JSON.stringify({drafts,focus});
+ const summary=dadogCaptureSummary(drafts,focus);
+ assert.deepEqual(summary.map(x=>x.lane),DADOG_CAPTURE_LANES);
+ assert.deepEqual(summary.map(x=>x.count),[1,2,1,1,1,1]);
+ assert.equal(summary.reduce((sum,x)=>sum+x.count,0),drafts.length);
+ assert.equal(dadogCaptureLane(drafts[5],new Set([drafts[5].id])),'Archived');
+ assert.equal(JSON.stringify({drafts,focus}),before);
+});
+test('empty capture flow is truthful and summary contains no private record content',()=>{
+ assert.deepEqual(dadogCaptureSummary([],[]).map(x=>x.count),[0,0,0,0,0,0]);
+ const d={id:'local:synthetic',title:'Fictional capture',state:'Draft'};
+ assert(!JSON.stringify(dadogCaptureSummary([d],[])).includes(d.title));
+ assert.equal(dadogCaptureLane({state:'Draft',triage:'invalid'},new Set()),'Inbox');
 });
