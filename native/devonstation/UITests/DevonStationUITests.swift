@@ -40,15 +40,18 @@ final class DevonStationUITests: XCTestCase {
         search.typeText("lattice")
         XCTAssertTrue(app.buttons["search-result-Lattice notebook"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["search-result-Integer lattice visualizer"].exists)
-        search.typeText("\n")
+        submitSearch(search, in: app)
         XCTAssertTrue(search.exists, "Multiple matches should keep the search open.")
         XCTAssertTrue(app.buttons["search-result-Integer lattice visualizer"].exists)
         search.tap()
         search.typeText(" notebook")
         XCTAssertTrue(app.buttons["search-result-Lattice notebook"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["search-result-Integer lattice visualizer"].exists)
-        search.typeText("\n")
-        XCTAssertTrue(app.staticTexts["Basis and bounds"].waitForExistence(timeout: 5))
+        submitSearch(search, in: app)
+        guard app.staticTexts["Basis and bounds"].waitForExistence(timeout: 8) else {
+            XCTFail("A single search result did not open. Accessibility tree: \(app.debugDescription)")
+            return
+        }
 
         select("Workspaces", in: app)
         app.descendants(matching: .any)["workspace-example-studio"].firstMatch.tap()
@@ -82,6 +85,18 @@ final class DevonStationUITests: XCTestCase {
 
         select("Research", in: app)
         XCTAssertTrue(app.staticTexts["Lab workspace required"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func submitSearch(_ field: XCUIElement, in app: XCUIApplication) {
+        #if os(iOS)
+        let searchKey = app.keyboards.buttons["Search"].firstMatch
+        if searchKey.isHittable {
+            searchKey.tap()
+            return
+        }
+        #endif
+        field.typeText("\n")
     }
 
     @MainActor

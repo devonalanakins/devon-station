@@ -46,6 +46,7 @@ struct StationRoot: View {
     @State private var columns: NavigationSplitViewVisibility = .all
     @State private var paths: [Destination: [Route]] = [:]
     @State private var panel: Panel?
+    @State private var pendingSearchRoute: Route?
 
     private var selection: Binding<Destination> {
         Binding(get: { Destination(rawValue: savedDestination) ?? .overview },
@@ -61,10 +62,13 @@ struct StationRoot: View {
         navigation
             .tint(palette.accent)
             .preferredColorScheme(appearance.scheme)
-            .sheet(item: $panel) { item in
+            .sheet(item: $panel, onDismiss: openPendingSearchRoute) { item in
                 switch item {
                 case .search:
-                    SearchPanel(catalog: catalog, scope: scope?.id, open: open)
+                    SearchPanel(catalog: catalog, scope: scope?.id, open: { route in
+                        pendingSearchRoute = route
+                        panel = nil
+                    }, close: { panel = nil })
                 case .settings:
                     NavigationStack {
                         Form {
@@ -221,13 +225,19 @@ struct StationRoot: View {
         paths[route.destination] = [route]
         selection.wrappedValue = route.destination
     }
+
+    private func openPendingSearchRoute() {
+        guard let route = pendingSearchRoute else { return }
+        pendingSearchRoute = nil
+        open(route)
+    }
 }
 
 private struct SearchPanel: View {
     let catalog: FixtureCatalog
     let scope: Workspace.ID?
     let open: (Route) -> Void
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     @FocusState private var focused: Bool
     @State private var query = ""
 
@@ -237,39 +247,41 @@ private struct SearchPanel: View {
     }
 
     var body: some View {
+        let matches = results
         NavigationStack {
             VStack(spacing: 12) {
                 TextField("Search this workspace", text: $query)
                     .textFieldStyle(.roundedBorder)
                     .focused($focused)
                     .submitLabel(.search)
+                    .autocorrectionDisabled()
                     .onSubmit {
-                        let matches = results
-                        guard matches.count == 1, let result = matches.first else { return }
-                        openResult(result)
+                        guard results.count == 1, let result = results.first else { return }
+                        open(result.route)
                     }
                     .accessibilityIdentifier("search-query")
                     .padding(.horizontal)
                 if let scope, let workspace = try? catalog.workspace(scope) {
                     SourceLabel(title: workspace.title, symbol: "square.3.layers.3d")
                 }
-                if results.isEmpty {
+                if matches.isEmpty {
                     StationEmpty(title: query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                                  ? "Search your examples" : "No matching records",
                                  symbol: "magnifyingglass", message: "Search is limited to the selected workspace.")
                 } else {
                     List {
                         ForEach(SearchKind.allCases) { kind in
-                            let matches = results.filter { $0.kind == kind }
-                            if !matches.isEmpty {
+                            let sectionResults = matches.filter { $0.kind == kind }
+                            if !sectionResults.isEmpty {
                                 Section(kind.rawValue) {
-                                    ForEach(matches) { result in
+                                    ForEach(sectionResults) { result in
                                         Button {
-                                            openResult(result)
+                                            open(result.route)
                                         } label: {
                                             StationRow(title: result.title, subtitle: kind.label, symbol: kind.symbol)
                                         }
                                         .buttonStyle(.plain)
+                                        .keyboardShortcut(matches.count == 1 ? .defaultAction : nil)
                                         .accessibilityIdentifier("search-result-\(result.title)")
                                     }
                                 }
@@ -283,16 +295,11 @@ private struct SearchPanel: View {
             .navigationTitle("Search")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Done", action: close)
                         .keyboardShortcut(.cancelAction)
                 }
             }
             .onAppear { focused = true }
         }
-    }
-
-    private func openResult(_ result: SearchResult) {
-        open(result.route)
-        dismiss()
     }
 }
