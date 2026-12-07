@@ -42,6 +42,8 @@ final class DevonStationUITests: XCTestCase {
         XCTAssertTrue(app.buttons["search-result-Integer lattice visualizer"].exists)
         search.typeText("\n")
         XCTAssertTrue(search.exists, "Multiple matches should keep the search open.")
+        XCTAssertTrue(app.buttons["search-result-Integer lattice visualizer"].exists)
+        search.tap()
         search.typeText(" notebook")
         XCTAssertTrue(app.buttons["search-result-Lattice notebook"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["search-result-Integer lattice visualizer"].exists)
