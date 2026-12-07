@@ -26,6 +26,14 @@ public struct Workspace: Identifiable, Equatable, Sendable {
     public let decision: String
 }
 
+public struct WorkspaceDocument: Identifiable, Equatable, Sendable {
+    public let id: String
+    public let scope: Workspace.ID
+    public let title: String
+    public let summary: String
+    public let body: String
+}
+
 public struct Project: Identifiable, Equatable, Sendable {
     public let id: String
     public let scope: Workspace.ID
@@ -55,20 +63,44 @@ public enum ResearchSection: String, CaseIterable, Identifiable, Sendable {
 public enum Route: Hashable {
     case project(Project.ID)
     case workspace(Workspace.ID)
+    case document(WorkspaceDocument.ID)
     case research(ResearchSection)
 
     public var destination: Destination {
         switch self {
         case .project: .projects
-        case .workspace: .workspaces
+        case .workspace, .document: .workspaces
         case .research: .research
+        }
+    }
+}
+
+public enum SearchKind: String, CaseIterable, Identifiable {
+    case project = "Projects", research = "Research", document = "Documents", workspace = "Workspaces"
+    public var id: Self { self }
+
+    public var label: String {
+        switch self {
+        case .project: "Project"
+        case .research: "Research"
+        case .document: "Document"
+        case .workspace: "Workspace"
+        }
+    }
+
+    public var symbol: String {
+        switch self {
+        case .project: "folder"
+        case .research: "cube"
+        case .document: "doc.text"
+        case .workspace: "square.3.layers.3d"
         }
     }
 }
 
 public struct SearchResult: Identifiable {
     public let title: String
-    public let kind: String
+    public let kind: SearchKind
     public let route: Route
     public var id: Route { route }
 }
@@ -77,9 +109,10 @@ public enum WorkspaceAccessError: Error, Equatable {
     case denied
 }
 
-public protocol WorkspaceReading {
+public protocol WorkspaceReading: Sendable {
     func workspace(_ id: Workspace.ID) throws -> Workspace
     func projects(in scope: Workspace.ID) throws -> [Project]
+    func documents(in scope: Workspace.ID) throws -> [WorkspaceDocument]
 }
 
 public struct FixtureCatalog: WorkspaceReading {
@@ -117,6 +150,15 @@ public struct FixtureCatalog: WorkspaceReading {
               exampleEvidence: "This document entry uses invented example data.")
     ]
 
+    private let documents: [WorkspaceDocument] = [
+        .init(id: "native-checklist", scope: software, title: "Native app acceptance checklist",
+              summary: "Example verification checklist",
+              body: "Open each primary destination. Check that the selected workspace owns each project and that its sample evidence is marked as an example. Verify device layouts before release."),
+        .init(id: "studio-handoff", scope: client, title: "Example review brief",
+              summary: "Fictional client deliverable",
+              body: "Review the outline and the three proposed deliverables. Record feedback in the fictional studio review and confirm the agreed scope before preparing a handoff.")
+    ]
+
     private let grants: Set<Workspace.ID>
 
     public init(grants: Set<Workspace.ID>) {
@@ -144,22 +186,38 @@ public struct FixtureCatalog: WorkspaceReading {
         return record
     }
 
+    public func documents(in scope: Workspace.ID) throws -> [WorkspaceDocument] {
+        _ = try workspace(scope)
+        return documents.filter { $0.scope == scope }
+    }
+
+    public func document(_ id: WorkspaceDocument.ID, in scope: Workspace.ID) throws -> WorkspaceDocument {
+        guard let record = try documents(in: scope).first(where: { $0.id == id }) else {
+            throw WorkspaceAccessError.denied
+        }
+        return record
+    }
+
     public func search(_ query: String, in scope: Workspace.ID) throws -> [SearchResult] {
         let workspace = try workspace(scope)
         let terms = query.split(whereSeparator: \.isWhitespace)
         guard !terms.isEmpty else { return [] }
         let projects = try projects(in: scope).map {
-            SearchResult(title: $0.title, kind: "Project", route: .project($0.id))
+            SearchResult(title: $0.title, kind: .project, route: .project($0.id))
         }
-        var entries = projects + [SearchResult(title: workspace.title, kind: "Workspace", route: .workspace(scope))]
+        let documents = try documents(in: scope).map {
+            SearchResult(title: $0.title, kind: .document, route: .document($0.id))
+        }
+        var entries = projects + documents
+        entries.append(SearchResult(title: workspace.title, kind: .workspace, route: .workspace(scope)))
         if scope == Self.research {
             entries += [
-                .init(title: "Lattice notebook", kind: "Document", route: .research(.notebook)),
-                .init(title: "Integer lattice visualizer", kind: "Research", route: .research(.sandbox))
+                .init(title: "Lattice notebook", kind: .document, route: .research(.notebook)),
+                .init(title: "Integer lattice visualizer", kind: .research, route: .research(.sandbox))
             ]
         }
         return entries.filter { result in
-            let index = "\(result.title) \(result.kind)"
+            let index = "\(result.title) \(result.kind.label)"
             return terms.allSatisfy { index.localizedStandardContains(String($0)) }
         }
     }

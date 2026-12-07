@@ -175,8 +175,16 @@ struct StationRoot: View {
             }
         case let .workspace(id):
             if let workspace = try? catalog.workspace(id) {
-                WorkspaceScreen(workspace: workspace, active: workspace.id == scope?.id,
+                let active = workspace.id == scope?.id
+                WorkspaceScreen(workspace: workspace, active: active,
+                                documents: active ? ((try? catalog.documents(in: id)) ?? []) : [],
                                 select: { switchTo(id, openWorkspace: true) })
+            } else {
+                denied
+            }
+        case let .document(id):
+            if let scope, let document = try? catalog.document(id, in: scope.id) {
+                WorkspaceDocumentScreen(document: document, workspaceTitle: scope.title)
             } else {
                 denied
             }
@@ -235,14 +243,24 @@ private struct SearchPanel: View {
                                  ? "Search your examples" : "No matching records",
                                  symbol: "magnifyingglass", message: "Search is limited to the selected workspace.")
                 } else {
-                    List(results) { result in
-                        Button {
-                            open(result.route)
-                            dismiss()
-                        } label: {
-                            StationRow(title: result.title, subtitle: result.kind, symbol: result.route.destination.symbol)
+                    List {
+                        ForEach(SearchKind.allCases) { kind in
+                            let matches = results.filter { $0.kind == kind }
+                            if !matches.isEmpty {
+                                Section(kind.rawValue) {
+                                    ForEach(matches) { result in
+                                        Button {
+                                            open(result.route)
+                                            dismiss()
+                                        } label: {
+                                            StationRow(title: result.title, subtitle: kind.label, symbol: kind.symbol)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityIdentifier("search-result-\(result.title)")
+                                    }
+                                }
+                            }
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -250,7 +268,10 @@ private struct SearchPanel: View {
             .frame(idealWidth: 450, minHeight: 320)
             .navigationTitle("Search")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                        .keyboardShortcut(.cancelAction)
+                }
             }
             .onAppear { focused = true }
         }

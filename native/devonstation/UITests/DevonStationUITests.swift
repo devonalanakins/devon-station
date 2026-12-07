@@ -24,12 +24,14 @@ final class DevonStationUITests: XCTestCase {
 
         select("Workspaces", in: app)
         app.descendants(matching: .any)["workspace-example-studio"].firstMatch.tap()
-        let deliverable = app.staticTexts["Example review brief"]
+        let deliverable = app.descendants(matching: .any)["document-studio-handoff"].firstMatch
         let selectWorkspace = app.buttons["select-workspace"]
         XCTAssertTrue(selectWorkspace.waitForExistence(timeout: 5))
         XCTAssertFalse(deliverable.exists)
         selectWorkspace.tap()
         XCTAssertTrue(deliverable.waitForExistence(timeout: 5))
+        deliverable.tap()
+        XCTAssertTrue(app.staticTexts["Fictional client deliverable"].waitForExistence(timeout: 5))
         select("Projects", in: app)
         XCTAssertTrue(app.descendants(matching: .any)["project-studio-brief"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(app.descendants(matching: .any)["project-lattice-study"].firstMatch.exists)
@@ -41,6 +43,15 @@ final class DevonStationUITests: XCTestCase {
         search.typeText("Long Horizon")
         XCTAssertTrue(app.staticTexts["No matching records"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
+
+        app.buttons["global-search"].tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("review brief")
+        let documentResult = app.buttons["search-result-Example review brief"]
+        XCTAssertTrue(documentResult.waitForExistence(timeout: 5))
+        documentResult.tap()
+        XCTAssertTrue(app.staticTexts["Fictional client deliverable"].waitForExistence(timeout: 5))
 
         select("Research", in: app)
         XCTAssertTrue(app.staticTexts["Lab workspace required"].waitForExistence(timeout: 5))

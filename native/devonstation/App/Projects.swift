@@ -232,6 +232,7 @@ struct WorkspaceScreen: View {
     @Environment(\.colorScheme) private var scheme
     let workspace: Workspace
     let active: Bool
+    let documents: [WorkspaceDocument]
     let select: () -> Void
 
     var body: some View {
@@ -242,11 +243,22 @@ struct WorkspaceScreen: View {
                     SectionTitle("Goal")
                     Text(workspace.goal)
                     Divider()
-                    SectionTitle("Deliverable")
-                    Text(workspace.deliverable)
-                    Divider()
                     SectionTitle("Review decision")
                     Text(workspace.decision)
+                }
+                StationCard {
+                    SectionTitle("Deliverable")
+                    if documents.isEmpty {
+                        Text(workspace.deliverable)
+                    } else {
+                        ForEach(documents) { document in
+                            NavigationLink(value: Route.document(document.id)) {
+                                StationRow(title: document.title, subtitle: document.summary, symbol: "doc.text")
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("document-\(document.id)")
+                        }
+                    }
                 }
             } else {
                 Button(action: select) {
@@ -256,6 +268,21 @@ struct WorkspaceScreen: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("select-workspace")
+            }
+        }
+    }
+}
+
+struct WorkspaceDocumentScreen: View {
+    let document: WorkspaceDocument
+    let workspaceTitle: String
+
+    var body: some View {
+        StationPage(title: document.title, subtitle: workspaceTitle) {
+            SourceLabel(title: "Example document", symbol: "doc.text")
+            StationCard {
+                SectionTitle(document.summary)
+                Text(document.body)
             }
         }
     }

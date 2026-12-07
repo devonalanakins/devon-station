@@ -24,6 +24,21 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertEqual(try FixtureCatalog.demo.project("studio-brief", in: FixtureCatalog.client).title, "Studio review")
     }
 
+    func testDocumentsStayWithinTheSelectedScope() throws {
+        let catalog = FixtureCatalog.demo
+        let results = try catalog.search("review brief", in: FixtureCatalog.client)
+        XCTAssertEqual(results.map(\.kind), [.document])
+        XCTAssertEqual(results.map(\.route), [.document("studio-handoff")])
+        XCTAssertEqual(try catalog.document("studio-handoff", in: FixtureCatalog.client).title,
+                       "Example review brief")
+        XCTAssertTrue(try catalog.search("review brief", in: FixtureCatalog.software).isEmpty)
+        XCTAssertThrowsError(try catalog.document("studio-handoff", in: FixtureCatalog.software)) {
+            XCTAssertEqual($0 as? WorkspaceAccessError, .denied)
+        }
+        let denied = FixtureCatalog(grants: [FixtureCatalog.software])
+        XCTAssertThrowsError(try denied.documents(in: FixtureCatalog.client))
+    }
+
     func testEmptyGrantAndUnknownIDsFailClosed() {
         XCTAssertTrue(FixtureCatalog(grants: []).workspaces.isEmpty)
         XCTAssertThrowsError(try FixtureCatalog.demo.workspace("unknown"))

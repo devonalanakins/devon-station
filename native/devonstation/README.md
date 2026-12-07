@@ -25,7 +25,7 @@ xcodebuild -project DevonStation.xcodeproj -scheme DevonStation \
   -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
 ```
 
-Exercise Overview → Open lattice, Projects → Long Horizon → Evidence, and Workspaces → Example Studio → Use this workspace. Search in that selected workspace for Long Horizon to check that research records remain outside the search scope. Select Software Studio and open DevonStation to check the public source observation. The app persists appearance and selected destination/workspace. Workspace documents and evidence receipts are kept off disk.
+Exercise Overview → Open lattice, Projects → Long Horizon → Evidence, and Workspaces → Example Studio → Use this workspace. Search in that selected workspace for Long Horizon to check that research records remain outside the search scope. Search for Example review brief and open the synthetic deliverable directly. Select Software Studio and open DevonStation to check the public source observation. The app persists appearance and selected destination/workspace. Workspace documents and evidence receipts are kept off disk.
 
 The lattice enumerates x and y in −2…2 and z in −1…1 in the standard basis. There are 75 points and 170 axis-neighbor connections. The projection is deterministic. The notebook and results explain the finite example, and the compute plan is a local review dialog. Formal proof and cryptographic-security validation require separate evidence.
 

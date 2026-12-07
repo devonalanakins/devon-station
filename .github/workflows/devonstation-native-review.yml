@@ -15,9 +15,14 @@ concurrency:
 
 jobs:
   native:
+    name: ${{ matrix.platform }}
     if: github.event.repository.private == false
     runs-on: macos-15
-    timeout-minutes: 35
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [Mac, iPhone, iPad]
     defaults:
       run:
         working-directory: native/devonstation
@@ -26,6 +31,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify Swift models
+        if: matrix.platform == 'Mac'
         run: swift test
       - name: Generate the Xcode project
         run: |
@@ -33,14 +39,17 @@ jobs:
           xcodegen generate
           xcodebuild -version
       - name: Build the Mac app
+        if: matrix.platform == 'Mac'
         run: |
           xcodebuild -project DevonStation.xcodeproj -scheme DevonStation \
             -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
-      - name: Verify iPhone and iPad journeys
+      - name: Verify the simulator journey
+        if: matrix.platform != 'Mac'
+        env:
+          DEVICE_FAMILY: ${{ matrix.platform }}
         run: |
           xcrun simctl list devices available --json > "$RUNNER_TEMP/station-simulators.json"
-          for family in iPhone iPad; do
-            device=$(python3 - "$RUNNER_TEMP/station-simulators.json" "$family" <<'PY'
+          device=$(python3 - "$RUNNER_TEMP/station-simulators.json" "$DEVICE_FAMILY" <<'PY'
           import json
           import sys
           with open(sys.argv[1]) as listing:
@@ -56,8 +65,7 @@ jobs:
           else:
               raise SystemExit(f"No available {sys.argv[2]} simulator")
           PY
-            )
-            xcodebuild -project DevonStation.xcodeproj -scheme DevonStation \
-              -destination "platform=iOS Simulator,id=$device" \
-              -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
-          done
+          )
+          xcodebuild -project DevonStation.xcodeproj -scheme DevonStation \
+            -destination "platform=iOS Simulator,id=$device" \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
