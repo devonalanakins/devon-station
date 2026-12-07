@@ -179,6 +179,7 @@ private struct PublicEvidenceCard: View {
         }
     }
 
+    @ViewBuilder
     private func receiptView(_ evidence: Evidence) -> some View {
         ViewThatFits(in: .horizontal) {
             Text(evidence.revision).font(.footnote.monospaced()).fixedSize()
