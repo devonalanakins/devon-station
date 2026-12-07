@@ -134,6 +134,7 @@ struct StationRoot: View {
             .navigationSplitViewColumnWidth(min: 175, ideal: 210)
         } detail: {
             stack(selection.wrappedValue)
+                .id(selection.wrappedValue)
         }
         .navigationSplitViewStyle(.balanced)
     }
@@ -151,9 +152,10 @@ struct StationRoot: View {
         }
         .task(id: pendingNavigation) {
             guard let route = pendingNavigation, route.destination == destination else { return }
-            guard selection.wrappedValue == destination, !Task.isCancelled else { return }
-            pendingNavigation = nil
+            await Task.yield()
+            guard pendingNavigation == route, selection.wrappedValue == destination, !Task.isCancelled else { return }
             paths[destination] = [route]
+            pendingNavigation = nil
         }
     }
 
