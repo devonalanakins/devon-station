@@ -43,6 +43,7 @@ struct StationRoot: View {
     @SceneStorage("station.destination") private var savedDestination = Destination.overview.rawValue
     @SceneStorage("station.scope") private var savedScope = FixtureCatalog.research
     @AppStorage("station.appearance") private var appearance = Appearance.system
+    @State private var columns: NavigationSplitViewVisibility = .all
     @State private var paths: [Destination: [Route]] = [:]
     @State private var panel: Panel?
 
@@ -106,15 +107,17 @@ struct StationRoot: View {
     }
 
     private var split: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             List(selection: Binding<Destination?>(
                 get: { selection.wrappedValue },
                 set: { if let destination = $0 { selection.wrappedValue = destination } }
             )) {
                 ForEach(Destination.allCases) { destination in
-                    Label(destination.rawValue, systemImage: destination.symbol)
-                        .tag(destination)
-                        .accessibilityIdentifier("destination-\(destination.rawValue)")
+                    NavigationLink(value: destination) {
+                        Label(destination.rawValue, systemImage: destination.symbol)
+                    }
+                    .tag(destination)
+                    .accessibilityIdentifier("destination-\(destination.rawValue)")
                 }
             }
             .listStyle(.sidebar)
@@ -126,6 +129,7 @@ struct StationRoot: View {
             stack(selection.wrappedValue)
                 .id(selection.wrappedValue)
         }
+        .navigationSplitViewStyle(.balanced)
     }
 
     private func stack(_ destination: Destination) -> some View {

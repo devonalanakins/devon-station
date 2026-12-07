@@ -6,7 +6,9 @@ final class DevonStationUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        select("Overview", in: app)
+        if !app.buttons["open-lattice"].waitForExistence(timeout: 5) {
+            select("Overview", in: app)
+        }
         if app.buttons["open-lattice"].exists == false {
             select("Workspaces", in: app)
             app.descendants(matching: .any)["workspace-research"].firstMatch.tap()
@@ -67,7 +69,14 @@ final class DevonStationUITests: XCTestCase {
             return
         }
         #endif
-        XCTAssertTrue(sidebar.waitForExistence(timeout: 5))
+        if !sidebar.exists {
+            let sidebarToggle = app.buttons.matching(NSPredicate(format: "label IN %@", ["Show Sidebar", "Toggle Sidebar"])).firstMatch
+            if sidebarToggle.exists { sidebarToggle.tap() }
+        }
+        guard sidebar.waitForExistence(timeout: 5) else {
+            XCTFail("Missing sidebar destination \(title). Accessibility tree: \(app.debugDescription)")
+            return
+        }
         sidebar.tap()
     }
 }
