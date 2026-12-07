@@ -100,35 +100,78 @@ struct ResearchDetail: View {
 }
 
 private struct LatticeControls: View {
-    @State private var angle = 35.0
+    private static let initialAngle = 35.0
+    private static let rotationRange = -180.0...180.0
+    private static let rotationStep = 15.0
+
+    @State private var angle = LatticeControls.initialAngle
     @State private var showAxes = true
     @State private var showEdges = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         StationCard(elevated: true) {
             LatticePlot(angle: angle, showAxes: showAxes, showEdges: showEdges)
-                .frame(height: 260)
-            Text("75 points. x and y from −2 to 2, z from −1 to 1. Standard integer basis.")
+                .frame(height: typeSize.isAccessibilitySize ? 150 : 260)
+            Text("\(Lattice.points.count) points. x and y from −2 to 2, z from −1 to 1. Standard integer basis.")
                 .font(.subheadline)
-            Text("Rotation \(Int(angle.rounded()))°").font(.subheadline.monospacedDigit())
-            Slider(value: $angle, in: -180...180, step: 1) {
+                .accessibilityLabel("\(Lattice.points.count) points in the standard integer basis. x and y each range from negative two to two. z ranges from negative one to one.")
+            Text("Rotation \(Int(angle.rounded()))°")
+                .font(.subheadline.monospacedDigit())
+                .accessibilityIdentifier("lattice-angle-readout")
+            Slider(value: $angle, in: Self.rotationRange, step: 1) {
                 Text("Rotation")
             }
             .frame(minHeight: 44)
             .accessibilityValue(Text("\(Int(angle.rounded())) degrees"))
             .accessibilityIdentifier("lattice-rotation")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { rotationButtons }
+                VStack(alignment: .leading, spacing: 8) { rotationButtons }
+            }
             Toggle("Show axes", isOn: $showAxes).frame(minHeight: 44)
             Toggle("Show connections", isOn: $showEdges).frame(minHeight: 44)
             Button("Reset view") {
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
-                    angle = 35
+                    angle = Self.initialAngle
                     showAxes = true
                     showEdges = true
                 }
             }
             .frame(minHeight: 44)
+            .accessibilityIdentifier("lattice-reset")
         }
+    }
+
+    @ViewBuilder private var rotationButtons: some View {
+        Button {
+            rotate(by: -Self.rotationStep)
+        } label: {
+            Label("Rotate left", systemImage: "arrow.counterclockwise")
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(.bordered)
+        .accessibilityHint("Decreases the angle by up to 15 degrees")
+        .accessibilityIdentifier("lattice-rotate-left")
+        .keyboardShortcut(.leftArrow, modifiers: .option)
+        .disabled(angle <= Self.rotationRange.lowerBound)
+
+        Button {
+            rotate(by: Self.rotationStep)
+        } label: {
+            Label("Rotate right", systemImage: "arrow.clockwise")
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(.bordered)
+        .accessibilityHint("Increases the angle by up to 15 degrees")
+        .accessibilityIdentifier("lattice-rotate-right")
+        .keyboardShortcut(.rightArrow, modifiers: .option)
+        .disabled(angle >= Self.rotationRange.upperBound)
+    }
+
+    private func rotate(by delta: Double) {
+        angle = min(max(angle + delta, Self.rotationRange.lowerBound), Self.rotationRange.upperBound)
     }
 }
 

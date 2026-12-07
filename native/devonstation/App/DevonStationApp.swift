@@ -137,16 +137,21 @@ struct StationRoot: View {
                                     set: { paths[destination] = $0 })
         return NavigationStack(path: path) {
             root(destination)
-                .navigationDestination(for: Route.self) { route in detail(route) }
-                .toolbar {
-                    ToolbarItemGroup(placement: .primaryAction) {
-                        Button { panel = .search } label: { Label("Search", systemImage: "magnifyingglass") }
-                            .keyboardShortcut("k", modifiers: .command)
-                            .accessibilityIdentifier("global-search")
-                        Button { panel = .settings } label: { Label("Settings", systemImage: "gearshape") }
-                            .accessibilityIdentifier("station-settings")
-                    }
+                .toolbar { stationActions }
+                .navigationDestination(for: Route.self) { route in
+                    detail(route)
+                        .toolbar { stationActions }
                 }
+        }
+    }
+
+    private var stationActions: some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button { panel = .search } label: { Label("Search", systemImage: "magnifyingglass") }
+                .keyboardShortcut("k", modifiers: .command)
+                .accessibilityIdentifier("global-search")
+            Button { panel = .settings } label: { Label("Settings", systemImage: "gearshape") }
+                .accessibilityIdentifier("station-settings")
         }
     }
 
@@ -237,6 +242,12 @@ private struct SearchPanel: View {
                 TextField("Search this workspace", text: $query)
                     .textFieldStyle(.roundedBorder)
                     .focused($focused)
+                    .submitLabel(.search)
+                    .onSubmit {
+                        let matches = results
+                        guard matches.count == 1, let result = matches.first else { return }
+                        openResult(result)
+                    }
                     .accessibilityIdentifier("search-query")
                     .padding(.horizontal)
                 if let scope, let workspace = try? catalog.workspace(scope) {
@@ -254,8 +265,7 @@ private struct SearchPanel: View {
                                 Section(kind.rawValue) {
                                     ForEach(matches) { result in
                                         Button {
-                                            open(result.route)
-                                            dismiss()
+                                            openResult(result)
                                         } label: {
                                             StationRow(title: result.title, subtitle: kind.label, symbol: kind.symbol)
                                         }
@@ -279,5 +289,10 @@ private struct SearchPanel: View {
             }
             .onAppear { focused = true }
         }
+    }
+
+    private func openResult(_ result: SearchResult) {
+        open(result.route)
+        dismiss()
     }
 }

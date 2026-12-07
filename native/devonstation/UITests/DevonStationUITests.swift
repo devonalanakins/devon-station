@@ -19,10 +19,34 @@ final class DevonStationUITests: XCTestCase {
         app.buttons["open-lattice"].tap()
         XCTAssertTrue(app.staticTexts["Lattice visualizer"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.sliders["lattice-rotation"].exists)
+        let angle = app.staticTexts["lattice-angle-readout"]
+        XCTAssertEqual(angle.label, "Rotation 35°")
+        tapLatticeControl("lattice-rotate-right", in: app)
+        XCTAssertEqual(angle.label, "Rotation 50°")
+        tapLatticeControl("lattice-rotate-left", in: app)
+        XCTAssertEqual(angle.label, "Rotation 35°")
+        tapLatticeControl("lattice-rotate-left", in: app)
+        tapLatticeControl("lattice-reset", in: app)
+        XCTAssertEqual(angle.label, "Rotation 35°")
 
         select("Projects", in: app)
         app.descendants(matching: .any)["project-lattice-study"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Evidence"].waitForExistence(timeout: 5))
+
+        let search = app.textFields["search-query"]
+        app.buttons["global-search"].tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("lattice")
+        XCTAssertTrue(app.buttons["search-result-Lattice notebook"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["search-result-Integer lattice visualizer"].exists)
+        search.typeText("\n")
+        XCTAssertTrue(search.exists, "Multiple matches should keep the search open.")
+        search.typeText(" notebook")
+        XCTAssertTrue(app.buttons["search-result-Lattice notebook"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["search-result-Integer lattice visualizer"].exists)
+        search.typeText("\n")
+        XCTAssertTrue(app.staticTexts["Basis and bounds"].waitForExistence(timeout: 5))
 
         select("Workspaces", in: app)
         app.descendants(matching: .any)["workspace-example-studio"].firstMatch.tap()
@@ -39,7 +63,6 @@ final class DevonStationUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["project-lattice-study"].firstMatch.exists)
 
         app.buttons["global-search"].tap()
-        let search = app.textFields["search-query"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("Long Horizon")
@@ -57,6 +80,16 @@ final class DevonStationUITests: XCTestCase {
 
         select("Research", in: app)
         XCTAssertTrue(app.staticTexts["Lab workspace required"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func tapLatticeControl(_ identifier: String, in app: XCUIApplication) {
+        let button = app.buttons[identifier]
+        #if os(iOS)
+        if !button.isHittable { app.swipeUp(velocity: .slow) }
+        #endif
+        XCTAssertTrue(button.isHittable, "Missing lattice control \(identifier)")
+        button.tap()
     }
 
     @MainActor
