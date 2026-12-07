@@ -43,29 +43,38 @@ jobs:
         run: |
           xcodebuild -project DevonStation.xcodeproj -scheme DevonStation \
             -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
-      - name: Verify the simulator journey
+      - name: Boot an SDK-matched simulator
         if: matrix.platform != 'Mac'
+        timeout-minutes: 5
         env:
           DEVICE_FAMILY: ${{ matrix.platform }}
         run: |
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
           xcrun simctl list devices available --json > "$RUNNER_TEMP/station-simulators.json"
-          device=$(python3 - "$RUNNER_TEMP/station-simulators.json" "$DEVICE_FAMILY" <<'PY'
+          device=$(python3 - "$RUNNER_TEMP/station-simulators.json" "$DEVICE_FAMILY" "$sdk" <<'PY'
           import json
           import sys
           with open(sys.argv[1]) as listing:
               devices = json.load(listing)["devices"]
-          ios_runtimes = (name for name in devices if ".iOS-" in name)
-          def version(name):
-              return tuple(map(int, name.rsplit(".iOS-", 1)[1].split("-")))
-          for runtime in sorted(ios_runtimes, key=version, reverse=True):
-              matches = [device["udid"] for device in devices[runtime] if device["name"].startswith(sys.argv[2])]
+          major_minor = "-".join(sys.argv[3].split(".")[:2])
+          prefix = "com.apple.CoreSimulator.SimRuntime.iOS-" + major_minor
+          for runtime, installed in devices.items():
+              if runtime != prefix and not runtime.startswith(prefix + "-"):
+                  continue
+              matches = [device["udid"] for device in installed if device["name"].startswith(sys.argv[2])]
               if matches:
                   print(matches[0])
                   break
           else:
-              raise SystemExit(f"No available {sys.argv[2]} simulator")
+              raise SystemExit(f"No available {sys.argv[2]} simulator matching SDK {sys.argv[3]}")
           PY
           )
+          printf 'STATION_SIMULATOR_ID=%s\n' "$device" >> "$GITHUB_ENV"
+          printf 'Booting %s for iOS SDK %s (%s)\n' "$DEVICE_FAMILY" "$sdk" "$device"
+          xcrun simctl bootstatus "$device" -b
+      - name: Verify the simulator journey
+        if: matrix.platform != 'Mac'
+        run: |
           xcodebuild -project DevonStation.xcodeproj -scheme DevonStation \
-            -destination "platform=iOS Simulator,id=$device" \
+            -destination "platform=iOS Simulator,id=$STATION_SIMULATOR_ID" \
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
