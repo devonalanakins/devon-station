@@ -1,0 +1,58 @@
+import XCTest
+
+final class DevonStationUITests: XCTestCase {
+    @MainActor
+    func testNavigationLatticeAndWorkspaceIsolation() {
+        let app = XCUIApplication()
+        app.launch()
+
+        select("Overview", in: app)
+        if app.buttons["open-lattice"].exists == false {
+            select("Workspaces", in: app)
+            app.descendants(matching: .any)["workspace-research"].firstMatch.tap()
+            app.buttons["select-workspace"].tap()
+            select("Overview", in: app)
+        }
+        XCTAssertTrue(app.buttons["open-lattice"].waitForExistence(timeout: 5))
+        app.buttons["open-lattice"].tap()
+        XCTAssertTrue(app.staticTexts["Lattice visualizer"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.sliders["lattice-rotation"].exists)
+
+        select("Projects", in: app)
+        app.descendants(matching: .any)["project-lattice-study"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Evidence"].waitForExistence(timeout: 5))
+
+        select("Workspaces", in: app)
+        app.descendants(matching: .any)["workspace-example-studio"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Example review brief"].waitForExistence(timeout: 5))
+        app.buttons["select-workspace"].tap()
+        select("Projects", in: app)
+        XCTAssertTrue(app.descendants(matching: .any)["project-studio-brief"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["project-lattice-study"].firstMatch.exists)
+
+        app.buttons["global-search"].tap()
+        let search = app.textFields["search-query"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Long Horizon")
+        XCTAssertTrue(app.staticTexts["No matching records"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+
+        select("Research", in: app)
+        XCTAssertTrue(app.staticTexts["Lab workspace required"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func select(_ title: String, in app: XCUIApplication) {
+        let sidebar = app.descendants(matching: .any)["destination-\(title)"].firstMatch
+        #if os(iOS)
+        let tab = app.tabBars.buttons[title]
+        if tab.exists {
+            tab.tap()
+            return
+        }
+        #endif
+        XCTAssertTrue(sidebar.waitForExistence(timeout: 5))
+        sidebar.tap()
+    }
+}
