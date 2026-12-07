@@ -176,7 +176,7 @@ struct StationRoot: View {
         case let .workspace(id):
             if let workspace = try? catalog.workspace(id) {
                 WorkspaceScreen(workspace: workspace, active: workspace.id == scope?.id,
-                                select: { switchTo(id) })
+                                select: { switchTo(id, openWorkspace: true) })
             } else {
                 denied
             }
@@ -194,9 +194,9 @@ struct StationRoot: View {
                      message: "Open a record from an available workspace.")
     }
 
-    private func switchTo(_ id: Workspace.ID) {
+    private func switchTo(_ id: Workspace.ID, openWorkspace: Bool = false) {
         guard (try? catalog.workspace(id)) != nil else { return }
-        paths.removeAll()
+        paths = openWorkspace ? [.workspaces: [.workspace(id)]] : [:]
         savedScope = id
     }
 

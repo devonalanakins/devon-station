@@ -237,17 +237,18 @@ struct WorkspaceScreen: View {
     var body: some View {
         StationPage(title: workspace.title, subtitle: workspace.category.rawValue) {
             SourceLabel(title: active ? "Selected example workspace" : "Example workspace")
-            StationCard {
-                SectionTitle("Goal")
-                Text(workspace.goal)
-                Divider()
-                SectionTitle("Deliverable")
-                Text(workspace.deliverable)
-                Divider()
-                SectionTitle("Review decision")
-                Text(workspace.decision)
-            }
-            if !active {
+            if active {
+                StationCard {
+                    SectionTitle("Goal")
+                    Text(workspace.goal)
+                    Divider()
+                    SectionTitle("Deliverable")
+                    Text(workspace.deliverable)
+                    Divider()
+                    SectionTitle("Review decision")
+                    Text(workspace.decision)
+                }
+            } else {
                 Button(action: select) {
                     Text("Use this workspace")
                         .foregroundStyle(StationPalette(scheme: scheme).accentLabel)

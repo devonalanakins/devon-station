@@ -24,8 +24,12 @@ final class DevonStationUITests: XCTestCase {
 
         select("Workspaces", in: app)
         app.descendants(matching: .any)["workspace-example-studio"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Example review brief"].waitForExistence(timeout: 5))
-        app.buttons["select-workspace"].tap()
+        let deliverable = app.staticTexts["Example review brief"]
+        let selectWorkspace = app.buttons["select-workspace"]
+        XCTAssertTrue(selectWorkspace.waitForExistence(timeout: 5))
+        XCTAssertFalse(deliverable.exists)
+        selectWorkspace.tap()
+        XCTAssertTrue(deliverable.waitForExistence(timeout: 5))
         select("Projects", in: app)
         XCTAssertTrue(app.descendants(matching: .any)["project-studio-brief"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(app.descendants(matching: .any)["project-lattice-study"].firstMatch.exists)
