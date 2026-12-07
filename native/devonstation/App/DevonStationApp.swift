@@ -47,10 +47,13 @@ struct StationRoot: View {
     @State private var paths: [Destination: [Route]] = [:]
     @State private var panel: Panel?
     @State private var pendingSearchRoute: Route?
+    @State private var pendingNavigation: Route?
 
     private var selection: Binding<Destination> {
-        Binding(get: { Destination(rawValue: savedDestination) ?? .overview },
-                set: { savedDestination = $0.rawValue })
+        Binding(get: { Destination(rawValue: savedDestination) ?? .overview }, set: { destination in
+            if pendingNavigation?.destination != destination { pendingNavigation = nil }
+            savedDestination = destination.rawValue
+        })
     }
 
     private var scope: Workspace? {
@@ -131,7 +134,6 @@ struct StationRoot: View {
             .navigationSplitViewColumnWidth(min: 175, ideal: 210)
         } detail: {
             stack(selection.wrappedValue)
-                .id(selection.wrappedValue)
         }
         .navigationSplitViewStyle(.balanced)
     }
@@ -146,6 +148,12 @@ struct StationRoot: View {
                     detail(route)
                         .toolbar { stationActions }
                 }
+        }
+        .task(id: pendingNavigation) {
+            guard let route = pendingNavigation, route.destination == destination else { return }
+            guard selection.wrappedValue == destination, !Task.isCancelled else { return }
+            pendingNavigation = nil
+            paths[destination] = [route]
         }
     }
 
@@ -217,13 +225,21 @@ struct StationRoot: View {
 
     private func switchTo(_ id: Workspace.ID, openWorkspace: Bool = false) {
         guard (try? catalog.workspace(id)) != nil else { return }
+        pendingNavigation = nil
         paths = openWorkspace ? [.workspaces: [.workspace(id)]] : [:]
         savedScope = id
     }
 
     private func open(_ route: Route) {
-        paths[route.destination] = [route]
-        selection.wrappedValue = route.destination
+        let destination = route.destination
+        if selection.wrappedValue == destination {
+            paths[destination] = [route]
+        } else {
+            // Mount the destination before replacing its existing detail route.
+            paths[destination] = []
+            pendingNavigation = route
+            selection.wrappedValue = destination
+        }
     }
 
     private func openPendingSearchRoute() {
