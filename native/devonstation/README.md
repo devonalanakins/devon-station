@@ -31,6 +31,18 @@ Use Command–K to open search from a destination or a detail view. Return opens
 
 The lattice enumerates x and y in −2…2 and z in −1…1 in the standard basis. There are 75 points and 170 axis-neighbor connections. The projection is deterministic. The notebook and results explain the finite example, and the compute plan is a local review dialog. Formal proof and cryptographic-security validation require separate evidence.
 
+## Next scoped workflow slice (proposed; not implemented)
+
+Extend the existing Overview, Projects, Research and Workspaces navigation rather than introducing a separate application or competing knowledge store. Use synthetic, public-safe examples only.
+
+- Overview: present at most three actionable outcomes with an explicit finish condition, a capture entry point and a waiting/delegated state. Keep optional interests separate from commitments.
+- Projects: show a writing or educational deliverable, its source material, next review action and evidence of completion. Distinguish captured, drafted, reviewed and finished from externally published.
+- Research: route an experiment to a reproducible notebook, source revision, assumptions, test results and proof status; show cloud execution as unobserved until an actual receipt is available.
+- Workspaces: retain scoped search, explicit scope selection and fail-closed behavior. Private capture and Knowledge synchronization require independently verified authorization, persistence and recovery. Do not treat fixture data as a real user record.
+- Delegation: prepare a human-reviewable content or engineering handoff; do not add automatic external publishing, third-party access, spending, or account changes to this slice.
+
+Acceptance: exercise the synthetic capture-to-deliverable journey on iPhone, iPad and Mac; verify search cannot cross the selected scope; demonstrate failure without an authorized Knowledge adapter; distinguish local draft evidence from external execution. Keep existing release gates and legacy data intact.
+
 ## Source and recovery boundaries
 
 This slice branches from recovery `main` at `0e482a2c78d695a66f361ab2bed5d0910f05cf75`. That parent keeps the review surface narrow and preserves the guarded mail workflow. Legacy web and iPhone candidates remain in their original history. The native source uses the AGPL-3.0-only license from the recovered app source.
