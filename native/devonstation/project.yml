@@ -1,0 +1,46 @@
+name: DevonStation
+options:
+  minimumXcodeGenVersion: 2.42.0
+  deploymentTarget:
+    iOS: '17.0'
+    macOS: '14.0'
+packages:
+  StationCore:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  DevonStation:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources: [App]
+    dependencies:
+      - package: StationCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.devonakins.devonstation
+        PRODUCT_NAME: DevonStation
+        INFOPLIST_KEY_CFBundleDisplayName: DevonStation
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        MARKETING_VERSION: '0.1.0'
+        CURRENT_PROJECT_VERSION: '1'
+  DevonStationUITests:
+    type: bundle.ui-testing
+    supportedDestinations: [iOS, macOS]
+    sources: [UITests]
+    dependencies:
+      - target: DevonStation
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.devonakins.devonstation.uitests
+schemes:
+  DevonStation:
+    build:
+      targets:
+        DevonStation: all
+        DevonStationUITests: [test]
+    test:
+      targets: [DevonStationUITests]
