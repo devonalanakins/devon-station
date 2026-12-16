@@ -2,6 +2,7 @@ name: DS011 Mail release-control source review
 on:
   pull_request:
     paths:
+      - 'README.md'
       - '.github/workflows/mail-acceptance-version-only.yml'
       - '.github/workflows/mail-acceptance-uploader-review.yml'
       - 'tools/comms-acceptance-upload.mjs'
