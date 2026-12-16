@@ -2,15 +2,13 @@
 
 # DevonStation
 
-DevonStation is Devon Akins’s personal software workspace for projects, research, and day-to-day operations.
+DevonStation is a retired standalone personal workspace project. This repository preserves the public-safe engineering source and review history. Dadog is the working interface for personal planning and coordination.
 
-## Source status
+## Retirement status
 
-- **Main** contains documentation and standalone tooling. [Initial recovery PR](https://github.com/devonalanakins/devon-station/pull/1) records the earlier recovery work.
-- **Native workspace:** [PR #71](https://github.com/devonalanakins/devon-station/pull/71) contains a SwiftUI candidate with Overview, Projects, Research, and Workspaces views. It uses synthetic records for review.
-- **Dadog:** Related companion work is documented in the [Dadog Core draft](https://github.com/devonalanakins/devon-station/pull/67) and the [DevonStation pull requests](https://github.com/devonalanakins/devon-station/pulls).
-
-Keep personal records, client data, and operating exports in their authorized systems. Use synthetic fixtures when sharing source or verification evidence.
+- The standalone product roadmap is closed. The [native SwiftUI draft](https://github.com/devonalanakins/devon-station/pull/71) and [Dadog Core draft](https://github.com/devonalanakins/devon-station/pull/67) remain available as engineering history.
+- Operational cutover remains open. The [retirement checkpoint](https://github.com/devonalanakins/devon-station/issues/53) tracks record recovery, mailbox dependencies, and the steps required before taking the legacy service offline.
+- Use synthetic fixtures for any recovery or review work. Keep exported data and recovery material in the authorized private storage.
 
 ## Import criteria
 
