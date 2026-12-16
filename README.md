@@ -1,18 +1,16 @@
-<p align="center"><img src=".github/assets/readme-hero.svg" alt="Original DevonStation project banner" width="100%" /></p>
+<p align="center"><img src=".github/assets/readme-hero.svg" alt="DevonStation project illustration" width="100%" /></p>
 
 # DevonStation
 
-> **Repository status · November 3, 2026:** The default branch is a recovery/documentation landing page. Application and communications implementation is under active review in draft PRs; do not infer that any specific branch has been merged or deployed.
-
-[Current development PRs](https://github.com/devonalanakins/devon-station/pulls) · [Source repository](https://github.com/devonalanakins/devon-station)
-
-DevonStation is an independent, personal operations workspace project. The target repository is intended to hold **public-safe application source**, tests, setup documentation, and release history—not private operational records.
+DevonStation is Devon Akins’s personal software workspace for projects, research, and day-to-day operations.
 
 ## Source status
 
-**Recovery pending.** The existing development archive includes private operational snapshots and must **not** be published wholesale. This repository does not yet contain a verified standalone application. A README is not evidence that the deployed service has been migrated here.
+- **Main** contains documentation and standalone tooling. [Initial recovery PR](https://github.com/devonalanakins/devon-station/pull/1) records the earlier recovery work.
+- **Native workspace:** [PR #71](https://github.com/devonalanakins/devon-station/pull/71) contains a SwiftUI candidate with Overview, Projects, Research, and Workspaces views. It uses synthetic records for review.
+- **Dadog:** Related companion work is documented in the [Dadog Core draft](https://github.com/devonalanakins/devon-station/pull/67) and the [DevonStation pull requests](https://github.com/devonalanakins/devon-station/pulls).
 
-[Draft recovery PR #1](https://github.com/devonalanakins/devon-station/pull/1) preserves selected server components and synthetic tests. The UI and complete release tooling are not recovered there; privacy, licensing, and recovery checks remain open. The draft is not a deployment candidate.
+Keep personal records, client data, and operating exports in their authorized systems. Use synthetic fixtures when sharing source or verification evidence.
 
 ## Import criteria
 
