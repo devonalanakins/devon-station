@@ -1,18 +1,14 @@
-<p align="center"><img src=".github/assets/readme-hero.svg" alt="Original DevonStation project banner" width="100%" /></p>
+<p align="center"><img src=".github/assets/readme-hero.svg" alt="DevonStation project illustration" width="100%" /></p>
 
 # DevonStation
 
-> **Repository status · November 3, 2026:** The default branch is a recovery/documentation landing page. Application and communications implementation is under active review in draft PRs; do not infer that any specific branch has been merged or deployed.
+DevonStation is a retired standalone personal workspace project. This repository preserves the public-safe engineering source and review history. Dadog is the working interface for personal planning and coordination.
 
-[Current development PRs](https://github.com/devonalanakins/devon-station/pulls) · [Source repository](https://github.com/devonalanakins/devon-station)
+## Retirement status
 
-DevonStation is an independent, personal operations workspace project. The target repository is intended to hold **public-safe application source**, tests, setup documentation, and release history—not private operational records.
-
-## Source status
-
-**Recovery pending.** The existing development archive includes private operational snapshots and must **not** be published wholesale. This repository does not yet contain a verified standalone application. A README is not evidence that the deployed service has been migrated here.
-
-[Draft recovery PR #1](https://github.com/devonalanakins/devon-station/pull/1) preserves selected server components and synthetic tests. The UI and complete release tooling are not recovered there; privacy, licensing, and recovery checks remain open. The draft is not a deployment candidate.
+- The standalone product roadmap is closed. The [native SwiftUI draft](https://github.com/devonalanakins/devon-station/pull/71) and [Dadog Core draft](https://github.com/devonalanakins/devon-station/pull/67) remain available as engineering history.
+- Operational cutover remains open. The [retirement checkpoint](https://github.com/devonalanakins/devon-station/issues/53) tracks record recovery, mailbox dependencies, and the steps required before taking the legacy service offline.
+- Use synthetic fixtures for any recovery or review work. Keep exported data and recovery material in the authorized private storage.
 
 ## Import criteria
 
